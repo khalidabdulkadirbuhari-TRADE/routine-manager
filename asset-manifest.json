@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/routine-manager/static/css/main.6ac1e929.css",
+    "main.js": "/routine-manager/static/js/main.b4293874.js",
+    "static/js/453.be135243.chunk.js": "/routine-manager/static/js/453.be135243.chunk.js",
+    "index.html": "/routine-manager/index.html",
+    "main.6ac1e929.css.map": "/routine-manager/static/css/main.6ac1e929.css.map",
+    "main.b4293874.js.map": "/routine-manager/static/js/main.b4293874.js.map",
+    "453.be135243.chunk.js.map": "/routine-manager/static/js/453.be135243.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.6ac1e929.css",
+    "static/js/main.b4293874.js"
+  ]
+}

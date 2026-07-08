@@ -98,10 +98,13 @@ header p {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
 
-.add-form input {
+.add-form input,
+.edit-routine-form input {
   flex: 1;
+  min-width: 180px;
   padding: 0.8rem 1rem;
   border: 2px solid #e0e0e0;
   border-radius: 8px;
@@ -109,18 +112,36 @@ header p {
   outline: none;
 }
 
-.add-form input:focus {
+.add-form input:focus,
+.edit-routine-form input:focus {
   border-color: #667eea;
 }
 
-.add-form button {
-  padding: 0.8rem 1.5rem;
+.add-form button,
+.edit-actions button,
+.edit-btn {
+  padding: 0.8rem 1.2rem;
   background: #667eea;
   color: white;
   border: none;
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.95rem;
+}
+
+.priority-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.priority-label select {
+  padding: 0.7rem 0.8rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  outline: none;
 }
 
 .routine-list {
@@ -152,6 +173,7 @@ header p {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  flex: 1;
 }
 
 .routine-info input[type="checkbox"] {
@@ -160,14 +182,63 @@ header p {
   cursor: pointer;
 }
 
+.routine-text {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 .routine-name {
   font-weight: 500;
+}
+
+.priority-badge {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.priority-badge.high {
+  background: #ffe2e2;
+  color: #c53030;
+}
+
+.priority-badge.medium {
+  background: #fff4d6;
+  color: #b7791f;
+}
+
+.priority-badge.low {
+  background: #e6fffa;
+  color: #2c7a7b;
 }
 
 .streak {
   font-size: 0.8rem;
   color: #ff6b35;
   font-weight: 600;
+}
+
+.routine-actions,
+.edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.edit-routine-form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.edit-btn {
+  background: #4c6ef5;
 }
 
 .delete-btn {
@@ -188,6 +259,56 @@ header p {
 .chart-container h3 {
   margin-bottom: 1rem;
   color: #555;
+}
+
+.custom-chart {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.chart-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chart-bar-wrapper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 140px;
+  width: 100%;
+  padding: 0.25rem;
+  border-radius: 10px;
+  background: #f3f4f6;
+}
+
+.chart-bar {
+  width: 100%;
+  max-width: 32px;
+  border-radius: 999px 999px 4px 4px;
+  background: linear-gradient(180deg, #667eea 0%, #4c6ef5 100%);
+  min-height: 16px;
+}
+
+.chart-bar.completed {
+  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+}
+
+.chart-label {
+  font-size: 0.8rem;
+  color: #555;
+  text-align: center;
+  word-break: break-word;
+}
+
+.chart-value {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #667eea;
 }
 
 .goal-list {
@@ -331,7 +452,8 @@ header p {
     grid-template-columns: repeat(4, 1fr);
   }
   
-  .add-form {
+  .add-form,
+  .edit-routine-form {
     flex-direction: column;
   }
 }

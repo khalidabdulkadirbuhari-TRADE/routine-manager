@@ -1,29 +1,55 @@
 import React, { useState, useEffect } from 'react';
 import { format, startOfWeek, addDays, isSameDay } from 'date-fns';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import './App.css';
+
+const defaultRoutines = [
+  { id: 1, name: 'Morning Exercise', completed: false, streak: 3, priority: 'high' },
+  { id: 2, name: 'Read 30 mins', completed: false, streak: 5, priority: 'medium' },
+  { id: 3, name: 'Drink 2L Water', completed: false, streak: 2, priority: 'low' },
+];
+
+const defaultGoals = [
+  { id: 1, title: 'Learn React', deadline: '2026-08-01', progress: 60 },
+  { id: 2, title: 'Build Portfolio', deadline: '2026-07-15', progress: 30 },
+];
+
+function StreakChart({ data }) {
+  return (
+    <div className="custom-chart" role="img" aria-label="Routine streak chart">
+      {data.map((item) => (
+        <div key={item.name} className="chart-column">
+          <div className="chart-bar-wrapper">
+            <div
+              className={`chart-bar ${item.completed ? 'completed' : ''}`}
+              style={{ height: `${Math.max(16, item.streak * 16)}px` }}
+            />
+          </div>
+          <div className="chart-label">{item.name}</div>
+          <div className="chart-value">{item.streak}d</div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function App() {
   const [routines, setRoutines] = useState(() => {
     const saved = localStorage.getItem('routines');
-    return saved ? JSON.parse(saved) : [
-      { id: 1, name: 'Morning Exercise', completed: false, streak: 3 },
-      { id: 2, name: 'Read 30 mins', completed: false, streak: 5 },
-      { id: 3, name: 'Drink 2L Water', completed: false, streak: 2 },
-    ];
+    return saved ? JSON.parse(saved).map((routine) => ({ ...routine, priority: routine.priority || 'medium' })) : defaultRoutines;
   });
 
   const [goals, setGoals] = useState(() => {
     const saved = localStorage.getItem('goals');
-    return saved ? JSON.parse(saved) : [
-      { id: 1, title: 'Learn React', deadline: '2026-08-01', progress: 60 },
-      { id: 2, title: 'Build Portfolio', deadline: '2026-07-15', progress: 30 },
-    ];
+    return saved ? JSON.parse(saved) : defaultGoals;
   });
 
   const [newRoutine, setNewRoutine] = useState('');
+  const [newRoutinePriority, setNewRoutinePriority] = useState('medium');
   const [newGoal, setNewGoal] = useState({ title: '', deadline: '' });
   const [activeTab, setActiveTab] = useState('routines');
+  const [editingRoutineId, setEditingRoutineId] = useState(null);
+  const [editRoutineName, setEditRoutineName] = useState('');
+  const [editRoutinePriority, setEditRoutinePriority] = useState('medium');
 
   useEffect(() => {
     localStorage.setItem('routines', JSON.stringify(routines));
@@ -34,35 +60,65 @@ function App() {
   }, [goals]);
 
   const toggleRoutine = (id) => {
-    setRoutines(routines.map(r => 
-      r.id === id ? { ...r, completed: !r.completed, streak: r.completed ? r.streak - 1 : r.streak + 1 } : r
+    setRoutines((prevRoutines) => prevRoutines.map((routine) =>
+      routine.id === id ? { ...routine, completed: !routine.completed, streak: routine.completed ? routine.streak - 1 : routine.streak + 1 } : routine
     ));
   };
 
   const addRoutine = (e) => {
     e.preventDefault();
     if (!newRoutine.trim()) return;
-    setRoutines([...routines, { id: Date.now(), name: newRoutine, completed: false, streak: 0 }]);
+    setRoutines((prevRoutines) => [
+      ...prevRoutines,
+      { id: Date.now(), name: newRoutine.trim(), completed: false, streak: 0, priority: newRoutinePriority },
+    ]);
     setNewRoutine('');
+    setNewRoutinePriority('medium');
   };
 
   const deleteRoutine = (id) => {
-    setRoutines(routines.filter(r => r.id !== id));
+    setRoutines((prevRoutines) => prevRoutines.filter((routine) => routine.id !== id));
+    if (editingRoutineId === id) {
+      cancelEditRoutine();
+    }
+  };
+
+  const startEditingRoutine = (routine) => {
+    setEditingRoutineId(routine.id);
+    setEditRoutineName(routine.name);
+    setEditRoutinePriority(routine.priority || 'medium');
+  };
+
+  const saveEditedRoutine = (e) => {
+    e.preventDefault();
+    if (!editRoutineName.trim()) return;
+    setRoutines((prevRoutines) => prevRoutines.map((routine) =>
+      routine.id === editingRoutineId
+        ? { ...routine, name: editRoutineName.trim(), priority: editRoutinePriority }
+        : routine
+    ));
+    cancelEditRoutine();
+  };
+
+  const cancelEditRoutine = () => {
+    setEditingRoutineId(null);
+    setEditRoutineName('');
+    setEditRoutinePriority('medium');
   };
 
   const addGoal = (e) => {
     e.preventDefault();
     if (!newGoal.title.trim() || !newGoal.deadline) return;
-    setGoals([...goals, { id: Date.now(), ...newGoal, progress: 0 }]);
+    setGoals((prevGoals) => [...prevGoals, { id: Date.now(), ...newGoal, progress: 0 }]);
     setNewGoal({ title: '', deadline: '' });
   };
 
   const updateGoalProgress = (id, progress) => {
-    setGoals(goals.map(g => g.id === id ? { ...g, progress: parseInt(progress) } : g));
+    setGoals((prevGoals) => prevGoals.map((goal) => (goal.id === id ? { ...goal, progress: parseInt(progress, 10) } : goal)));
   };
 
   const deleteGoal = (id) => {
-    setGoals(goals.filter(g => g.id !== id));
+    setGoals((prevGoals) => prevGoals.filter((goal) => goal.id !== id));
   };
 
   const getWeekDays = () => {
@@ -72,16 +128,14 @@ function App() {
 
   const getCompletionRate = () => {
     if (routines.length === 0) return 0;
-    return Math.round((routines.filter(r => r.completed).length / routines.length) * 100);
+    return Math.round((routines.filter((routine) => routine.completed).length / routines.length) * 100);
   };
 
-  const getChartData = () => {
-    return routines.map(r => ({
-      name: r.name.length > 10 ? r.name.substring(0, 10) + '...' : r.name,
-      streak: r.streak,
-      completed: r.completed ? 1 : 0
-    }));
-  };
+  const getChartData = () => routines.map((routine) => ({
+    name: routine.name.length > 10 ? `${routine.name.substring(0, 10)}...` : routine.name,
+    streak: routine.streak,
+    completed: routine.completed ? 1 : 0,
+  }));
 
   return (
     <div className="app">
@@ -110,7 +164,7 @@ function App() {
               <p>Today's Completion</p>
             </div>
             <div className="stat-card">
-              <h3>{routines.filter(r => r.completed).length}</h3>
+              <h3>{routines.filter((routine) => routine.completed).length}</h3>
               <p>Completed</p>
             </div>
             <div className="stat-card">
@@ -126,22 +180,61 @@ function App() {
               value={newRoutine}
               onChange={(e) => setNewRoutine(e.target.value)}
             />
-            <button type="submit">Add</button>
+            <label className="priority-label">
+              <span>Priority</span>
+              <select aria-label="priority" value={newRoutinePriority} onChange={(e) => setNewRoutinePriority(e.target.value)}>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <button type="submit">Add Routine</button>
           </form>
 
           <div className="routine-list">
-            {routines.map(routine => (
+            {routines.map((routine) => (
               <div key={routine.id} className={`routine-item ${routine.completed ? 'completed' : ''}`}>
-                <div className="routine-info">
-                  <input
-                    type="checkbox"
-                    checked={routine.completed}
-                    onChange={() => toggleRoutine(routine.id)}
-                  />
-                  <span className="routine-name">{routine.name}</span>
-                  <span className="streak">🔥 {routine.streak} day streak</span>
-                </div>
-                <button className="delete-btn" onClick={() => deleteRoutine(routine.id)}>×</button>
+                {editingRoutineId === routine.id ? (
+                  <form onSubmit={saveEditedRoutine} className="edit-routine-form">
+                    <input
+                      type="text"
+                      aria-label="Edit routine name"
+                      value={editRoutineName}
+                      onChange={(e) => setEditRoutineName(e.target.value)}
+                    />
+                    <label className="priority-label">
+                      <span>Edit Priority</span>
+                      <select aria-label="edit priority" value={editRoutinePriority} onChange={(e) => setEditRoutinePriority(e.target.value)}>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                      </select>
+                    </label>
+                    <div className="edit-actions">
+                      <button type="submit">Save</button>
+                      <button type="button" onClick={cancelEditRoutine}>Cancel</button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <div className="routine-info">
+                      <input
+                        type="checkbox"
+                        checked={routine.completed}
+                        onChange={() => toggleRoutine(routine.id)}
+                      />
+                      <div className="routine-text">
+                        <span className="routine-name">{routine.name}</span>
+                        <span className={`priority-badge ${routine.priority || 'medium'}`}>{(routine.priority || 'medium').toUpperCase()}</span>
+                      </div>
+                      <span className="streak">🔥 {routine.streak} day streak</span>
+                    </div>
+                    <div className="routine-actions">
+                      <button type="button" className="edit-btn" aria-label={`Edit routine ${routine.name}`} onClick={() => startEditingRoutine(routine)}>Edit</button>
+                      <button className="delete-btn" onClick={() => deleteRoutine(routine.id)}>×</button>
+                    </div>
+                  </>
+                )}
               </div>
             ))}
           </div>
@@ -149,14 +242,7 @@ function App() {
           {routines.length > 0 && (
             <div className="chart-container">
               <h3>Streak Overview</h3>
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={getChartData()}>
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="streak" fill="#667eea" />
-                </BarChart>
-              </ResponsiveContainer>
+              <StreakChart data={getChartData()} />
             </div>
           )}
         </div>
@@ -180,7 +266,7 @@ function App() {
           </form>
 
           <div className="goal-list">
-            {goals.map(goal => (
+            {goals.map((goal) => (
               <div key={goal.id} className="goal-item">
                 <div className="goal-header">
                   <h3>{goal.title}</h3>
@@ -215,7 +301,7 @@ function App() {
                 <div className="day-name">{format(day, 'EEE')}</div>
                 <div className="day-number">{format(day, 'd')}</div>
                 <div className="day-routines">
-                  {routines.filter(r => !r.completed).length} pending
+                  {routines.filter((routine) => !routine.completed).length} pending
                 </div>
               </div>
             ))}
@@ -227,7 +313,7 @@ function App() {
               <p>No routines set for today.</p>
             ) : (
               <ul>
-                {routines.map(routine => (
+                {routines.map((routine) => (
                   <li key={routine.id} className={routine.completed ? 'done' : ''}>
                     {routine.completed ? '✅' : '⬜'} {routine.name}
                   </li>
