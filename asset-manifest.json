@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/routine-manager/static/css/main.6ac1e929.css",
-    "main.js": "/routine-manager/static/js/main.7e2f2009.js",
+    "main.css": "/routine-manager/static/css/main.bead0fc2.css",
+    "main.js": "/routine-manager/static/js/main.9af38e82.js",
     "static/js/453.be135243.chunk.js": "/routine-manager/static/js/453.be135243.chunk.js",
     "index.html": "/routine-manager/index.html",
-    "main.6ac1e929.css.map": "/routine-manager/static/css/main.6ac1e929.css.map",
-    "main.7e2f2009.js.map": "/routine-manager/static/js/main.7e2f2009.js.map",
+    "main.bead0fc2.css.map": "/routine-manager/static/css/main.bead0fc2.css.map",
+    "main.9af38e82.js.map": "/routine-manager/static/js/main.9af38e82.js.map",
     "453.be135243.chunk.js.map": "/routine-manager/static/js/453.be135243.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.6ac1e929.css",
-    "static/js/main.7e2f2009.js"
+    "static/css/main.bead0fc2.css",
+    "static/js/main.9af38e82.js"
   ]
 }

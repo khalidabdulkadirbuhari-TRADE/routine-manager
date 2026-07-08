@@ -33,6 +33,8 @@ function StreakChart({ data }) {
 }
 
 function App() {
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [showInstallButton, setShowInstallButton] = useState(false);
   const [routines, setRoutines] = useState(() => {
     const saved = localStorage.getItem('routines');
     return saved ? JSON.parse(saved).map((routine) => ({ ...routine, priority: routine.priority || 'medium' })) : defaultRoutines;
@@ -58,6 +60,37 @@ function App() {
   useEffect(() => {
     localStorage.setItem('goals', JSON.stringify(goals));
   }, [goals]);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event) => {
+      event.preventDefault();
+      setDeferredPrompt(event);
+      setShowInstallButton(true);
+    };
+
+    const handleAppInstalled = () => {
+      setShowInstallButton(false);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setShowInstallButton(false);
+    }
+    setDeferredPrompt(null);
+  };
 
   const toggleRoutine = (id) => {
     setRoutines((prevRoutines) => prevRoutines.map((routine) =>
@@ -142,6 +175,11 @@ function App() {
       <header>
         <h1>📅 Routine & Goal Manager</h1>
         <p>{format(new Date(), 'EEEE, MMMM do, yyyy')}</p>
+        {showInstallButton && (
+          <button type="button" className="install-btn" onClick={handleInstallClick}>
+            ⬇ Install App
+          </button>
+        )}
       </header>
 
       <nav className="tabs">
